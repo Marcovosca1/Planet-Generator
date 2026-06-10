@@ -3,6 +3,7 @@ using UnityEngine;
 [CreateAssetMenu()]
 public class ShapeSettings : ScriptableObject
 {
+    public int seed;
     public float planetRadius = 1f;
     public NoiseLayer[] noiseLayers;
 

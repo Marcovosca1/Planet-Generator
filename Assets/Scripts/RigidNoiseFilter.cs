@@ -3,11 +3,12 @@ using UnityEngine;
 public class RigidNoiseFilter : INoiseFilter
 {
     NoiseSettings.RigidNoiseSettings settings;
-    Noise noise = new Noise();
+    Noise noise;
 
-    public RigidNoiseFilter(NoiseSettings.RigidNoiseSettings settings)
+    public RigidNoiseFilter(NoiseSettings.RigidNoiseSettings settings, int seed = 0)
     {
         this.settings = settings;
+        noise = new Noise(seed);
     }
 
     public float Evaluate(Vector3 point)

@@ -50,6 +50,52 @@ public class PlanetRandomizerEditor : Editor
 
         EditorGUILayout.Space(10);
 
+        // ── Cloud controls ──────────────────────────────────────────────────
+        EditorGUILayout.LabelField("Clouds", EditorStyles.boldLabel);
+        bool hasCloudSettings = randomizer.planet != null
+                             && randomizer.planet.cloudSettings != null;
+
+        if (!hasCloudSettings)
+        {
+            EditorGUILayout.HelpBox(
+                "Assign a CloudSettings asset to the Planet to control clouds.",
+                MessageType.None);
+        }
+        else
+        {
+            CloudSettings cs      = randomizer.planet.cloudSettings;
+            bool           active = cs.active;
+
+            EditorGUILayout.BeginHorizontal();
+
+            // Enable / Disable toggle
+            GUI.backgroundColor = active
+                ? new Color(0.95f, 0.55f, 0.2f)   // orange  → click to disable
+                : new Color(0.4f,  0.85f, 0.4f);   // green   → click to enable
+            if (GUILayout.Button(active ? "☁  Disable Clouds" : "☁  Enable Clouds",
+                                 GUILayout.Height(26)))
+            {
+                Undo.RecordObject(cs, active ? "Disable Clouds" : "Enable Clouds");
+                cs.active = !active;
+                EditorUtility.SetDirty(cs);
+                randomizer.planet.OnCloudSettingsUpdated();
+            }
+
+            // Randomize Clouds — always enables clouds when pressed
+            GUI.backgroundColor = new Color(0.4f, 0.7f, 1f);
+            if (GUILayout.Button("⟳  Randomize Clouds", GUILayout.Height(26)))
+            {
+                Undo.RecordObject(cs, "Randomize Clouds");
+                randomizer.RandomizeClouds();
+                EditorUtility.SetDirty(cs);
+            }
+
+            GUI.backgroundColor = Color.white;
+            EditorGUILayout.EndHorizontal();
+        }
+
+        EditorGUILayout.Space(10);
+
         // ── Quick save slots (seed-only) ────────────────────────────────────
         EditorGUILayout.LabelField("Quick Seed Slots", EditorStyles.boldLabel);
         for (int i = 0; i < PlanetRandomizer.SaveSlotCount; i++)

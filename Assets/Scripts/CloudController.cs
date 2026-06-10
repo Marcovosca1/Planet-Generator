@@ -48,6 +48,13 @@ public class CloudController : MonoBehaviour
     {
         if (planet == null || planet.cloudSettings == null) return;
 
+        // If clouds are switched off, zero the density and bail — no render work needed.
+        if (!planet.cloudSettings.active)
+        {
+            Shader.SetGlobalFloat(ID_DensityMultiplier, 0f);
+            return;
+        }
+
         RegenerateNoiseIfNeeded();
 
         CloudSettings s      = planet.cloudSettings;
@@ -105,7 +112,11 @@ public class CloudController : MonoBehaviour
         noiseTexture = null;
     }
 
-    void OnDisable() => DestroyNoise();
+    void OnDisable()
+    {
+        Shader.SetGlobalFloat(ID_DensityMultiplier, 0f);
+        DestroyNoise();
+    }
 
     // Generates a tileable 3D Worley (cellular) noise texture.
     // One random point is placed inside each cell of a numCells×numCells×numCells grid.

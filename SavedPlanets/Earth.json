@@ -1,7 +1,7 @@
 {
     "planetName": "Earth",
     "seed": 1776727898,
-    "savedAt": "2026-06-10 21:30:49",
+    "savedAt": "2026-06-11 02:37:53",
     "shape": {
         "planetRadius": 6.0,
         "noiseSeed": 1776727898,
@@ -273,5 +273,29 @@
         "mieG": 0.9990000128746033,
         "inScatterPoints": 20,
         "opticalDepthPoints": 10
+    },
+    "clouds": {
+        "active": true,
+        "cloudLayerScale": 1.0199999809265137,
+        "cloudLayerDepth": 0.10000000149011612,
+        "densityThreshold": 0.5,
+        "densityMultiplier": 4.179999828338623,
+        "lightAbsorption": 0.75,
+        "lightAbsorptionSun": 2.0,
+        "darknessThreshold": 0.15000000596046449,
+        "tintR": 1.0,
+        "tintG": 1.0,
+        "tintB": 1.0,
+        "tintA": 1.0,
+        "noiseScale": 0.03999999910593033,
+        "noiseOffsetX": 1.75,
+        "noiseOffsetY": 0.0,
+        "noiseOffsetZ": 0.0,
+        "animationSpeed": 0.029999999329447748,
+        "marchPoints": 15,
+        "lightMarchPoints": 6,
+        "textureResolution": 64,
+        "numWorleyCells": 8,
+        "noiseSeed": 42
     }
 }

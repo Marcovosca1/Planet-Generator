@@ -12,19 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b980ddebff32ce478a56f9a0460bae6, type: 3}
   m_Name: Clouds
   m_EditorClassIdentifier: Assembly-CSharp::CloudSettings
-  cloudLayerScale: 1.02
-  cloudLayerDepth: 0.04
-  densityThreshold: 0.4
-  densityMultiplier: 4
-  lightAbsorption: 0.75
-  lightAbsorptionSun: 2
-  darknessThreshold: 0.15
+  cloudLayerScale: 1
+  cloudLayerDepth: 0.12
+  densityThreshold: 0.561
+  densityMultiplier: 7.3
+  lightAbsorption: 1.24
+  lightAbsorptionSun: 4.49
+  darknessThreshold: 0.937
   tint: {r: 1, g: 1, b: 1, a: 1}
-  noiseScale: 5
-  noiseOffset: {x: 0, y: 0, z: 0}
+  noiseScale: 0.09
+  noiseOffset: {x: 1.4, y: -0.49, z: 0}
   animationSpeed: 0.03
-  marchPoints: 16
-  lightMarchPoints: 6
-  textureResolution: 64
-  numWorleyCells: 8
-  noiseSeed: 42
+  marchPoints: 7
+  lightMarchPoints: 12
+  textureResolution: 34
+  numWorleyCells: 6
+  noiseSeed: 106

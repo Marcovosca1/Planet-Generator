@@ -3,6 +3,10 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Planet/Cloud Settings")]
 public class CloudSettings : ScriptableObject
 {
+    [Header("Visibility")]
+    [Tooltip("Toggle clouds on or off for this planet without removing the component.")]
+    public bool active = true;
+
     [Header("Cloud Shell Geometry")]
     [Tooltip("Inner (base) radius as a multiple of planet radius. 1.02 = 2% above surface.")]
     public float cloudLayerScale = 1.02f;

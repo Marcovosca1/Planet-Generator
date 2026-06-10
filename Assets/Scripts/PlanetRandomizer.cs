@@ -88,6 +88,12 @@ public class PlanetRandomizer : MonoBehaviour
         RandomizeShape(planet.shapeSettings);
         RandomizeColors(planet.colorSettings);
 
+        // Clouds are part of every full randomization.
+        // We randomize values but intentionally leave active unchanged so that
+        // a player who manually disabled clouds doesn't have them forced back on.
+        if (planet.cloudSettings != null)
+            ApplyRandomClouds(planet.cloudSettings);
+
         planet.GeneratePlanet();
         OnPlanetRandomized?.Invoke(seed);
 
@@ -195,6 +201,48 @@ public class PlanetRandomizer : MonoBehaviour
             colorKeys,
             new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) }
         );
+    }
+
+    // ── Clouds ────────────────────────────────────────────────────────────────
+
+    // Called by the editor "Randomize Clouds" button — always enables clouds too.
+    public void RandomizeClouds()
+    {
+        if (planet == null || planet.cloudSettings == null) return;
+        ApplyRandomClouds(planet.cloudSettings);
+        planet.cloudSettings.active = true;
+        planet.OnCloudSettingsUpdated();
+    }
+
+    void ApplyRandomClouds(CloudSettings c)
+    {
+        // Shell geometry — keep clouds close to the surface
+        c.cloudLayerScale = Random.Range(1.01f, 1.06f);
+        c.cloudLayerDepth = Random.Range(0.02f, 0.08f);
+
+        // Density — threshold and multiplier trade off coverage vs sharpness
+        c.densityThreshold  = Random.Range(0.25f, 0.65f);
+        c.densityMultiplier = Random.Range(2f,    10f);
+
+        // Lighting
+        c.lightAbsorption    = Random.Range(0.3f,  2.5f);
+        c.lightAbsorptionSun = Random.Range(0.5f,  5.0f);
+        c.darknessThreshold  = Random.Range(0.05f, 0.35f);
+
+        // Tint: mostly white with an occasional faint atmospheric hint of colour
+        float tintAmt = Random.Range(0f, 0.25f);
+        c.tint = Color.Lerp(Color.white,
+                            Color.HSVToRGB(Random.Range(0f, 1f), 0.5f, 1f),
+                            tintAmt);
+
+        // Noise shape
+        c.noiseScale     = Random.Range(2f, 15f);
+        c.noiseOffset    = new Vector3(Random.Range(-50f, 50f),
+                                       Random.Range(-50f, 50f),
+                                       Random.Range(-50f, 50f));
+        c.animationSpeed = Random.Range(0.01f, 0.07f);
+        c.numWorleyCells = Random.Range(4, 15);
+        c.noiseSeed      = Random.Range(0, int.MaxValue);
     }
 
     static void SetTwoKeyGradient(Gradient g, Color start, Color end)

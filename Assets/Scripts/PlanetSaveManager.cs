@@ -82,6 +82,7 @@ public static class PlanetSaveManager
         if (c == null) return new CloudSaveData();
         return new CloudSaveData
         {
+            active             = c.active,
             cloudLayerScale    = c.cloudLayerScale,
             cloudLayerDepth    = c.cloudLayerDepth,
             densityThreshold   = c.densityThreshold,
@@ -220,6 +221,7 @@ public static class PlanetSaveManager
 
     static void ApplyClouds(CloudSaveData d, CloudSettings c)
     {
+        c.active             = d.active;
         c.cloudLayerScale    = d.cloudLayerScale;
         c.cloudLayerDepth    = d.cloudLayerDepth;
         c.densityThreshold   = d.densityThreshold;

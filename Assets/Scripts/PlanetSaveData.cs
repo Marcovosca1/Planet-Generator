@@ -145,6 +145,7 @@ public class GradientAlphaKeySaveData
 [Serializable]
 public class CloudSaveData
 {
+    public bool  active               = true;
     public float cloudLayerScale      = 1.02f;
     public float cloudLayerDepth      = 0.04f;
     public float densityThreshold     = 0.40f;

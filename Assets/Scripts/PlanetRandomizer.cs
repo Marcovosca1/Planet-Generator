@@ -52,6 +52,27 @@ public class PlanetRandomizer : MonoBehaviour
         PlayerPrefs.Save();
     }
 
+    // Captures every current setting value (not just the seed) and writes it
+    // to [Project]/SavedPlanets/<name>.json.
+    public void SaveCurrentState(string planetName)
+    {
+        var data = PlanetSaveManager.Capture(
+            planetName, currentSeed,
+            planet.shapeSettings, planet.colorSettings);
+        PlanetSaveManager.Save(data);
+        Debug.Log($"[PlanetRandomizer] Saved \"{planetName}\" to {PlanetSaveManager.SaveDirectory}");
+    }
+
+    // Restores all settings from a previously saved snapshot and regenerates.
+    public void LoadFromSave(PlanetSaveData data)
+    {
+        currentSeed = data.seed;
+        PlanetSaveManager.Apply(data, planet.shapeSettings, planet.colorSettings);
+        planet.GeneratePlanet();
+        OnPlanetRandomized?.Invoke(currentSeed);
+        Debug.Log($"[PlanetRandomizer] Loaded \"{data.planetName}\"");
+    }
+
     // ── Core ──────────────────────────────────────────────────────────────────
 
     void ApplySeedAndGenerate(int seed)
@@ -112,25 +133,66 @@ public class PlanetRandomizer : MonoBehaviour
     void RandomizeColors(ColorSettings colors)
     {
         RandomizeOcean(colors);
-
-        foreach (var biome in colors.biomeColorSettings.biomes)
-            RandomizeBiome(biome);
+        RandomizeBiomeSettings(colors.biomeColorSettings);
     }
 
     void RandomizeOcean(ColorSettings colors)
     {
-        // Ocean: pick a base hue in the blue/teal/purple range and make two tones
-        float hue   = Random.Range(0.50f, 0.75f);
-        float sat   = Random.Range(0.60f, 0.90f);
-        Color deep  = Color.HSVToRGB(hue, sat, Random.Range(0.15f, 0.40f));
+        float hue     = Random.Range(0.50f, 0.75f);
+        float sat     = Random.Range(0.60f, 0.90f);
+        Color deep    = Color.HSVToRGB(hue, sat,        Random.Range(0.15f, 0.40f));
         Color shallow = Color.HSVToRGB(hue, sat * 0.7f, Random.Range(0.45f, 0.70f));
         SetTwoKeyGradient(colors.oceanColor, deep, shallow);
     }
 
-    void RandomizeBiome(ColorSettings.BiomeColorSettings.Biome biome)
+    void RandomizeBiomeSettings(ColorSettings.BiomeColorSettings biomeSettings)
     {
-        biome.tint        = Random.ColorHSV(0f, 1f, 0.25f, 0.65f, 0.25f, 0.75f);
-        biome.tintPercent = Random.Range(0.10f, 0.45f);
+        // Randomize biome boundary noise
+        RandomizeSimpleNoise(biomeSettings.noise.simpleNoiseSettings);
+        biomeSettings.noiseOffset   = Random.Range(-1.0f, 1.0f);
+        biomeSettings.noiseStrength = Random.Range(0.0f,  0.4f);
+        biomeSettings.blendAmount   = Random.Range(0.1f,  0.5f);
+
+        // Randomize biome count (at least 1)
+        int count = Random.Range(1, 5);
+        var biomes = new ColorSettings.BiomeColorSettings.Biome[count];
+        for (int i = 0; i < count; i++)
+        {
+            biomes[i] = new ColorSettings.BiomeColorSettings.Biome();
+            // Spread startHeight evenly so biomes don't stack at the same latitude
+            biomes[i].startHeight = i / (float)count;
+            biomes[i].tintPercent = 0f;
+            biomes[i].tint        = Color.white;
+            biomes[i].gradient    = new Gradient();
+            RandomizeBiomeGradient(biomes[i].gradient);
+        }
+        biomeSettings.biomes = biomes;
+    }
+
+    // Generates a terrain-style gradient: darker/more saturated at low elevation,
+    // lighter at high elevation, with 2–4 color stops around a single random hue.
+    void RandomizeBiomeGradient(Gradient g)
+    {
+        int numStops = Random.Range(2, 5);
+        float baseHue = Random.Range(0f, 1f);
+        float baseSat = Random.Range(0.35f, 0.80f);
+
+        var colorKeys = new GradientColorKey[numStops];
+        for (int i = 0; i < numStops; i++)
+        {
+            float t   = i / (float)(numStops - 1);
+            // Hue drifts slightly across elevation for visual interest
+            float hue = (baseHue + i * 0.04f) % 1f;
+            // Saturation drops and brightness rises toward the peak (snow-like)
+            float sat = Mathf.Lerp(baseSat, baseSat * 0.25f, t);
+            float val = Mathf.Lerp(0.25f,   0.95f,           t);
+            colorKeys[i] = new GradientColorKey(Color.HSVToRGB(hue, sat, val), t);
+        }
+
+        g.SetKeys(
+            colorKeys,
+            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) }
+        );
     }
 
     static void SetTwoKeyGradient(Gradient g, Color start, Color end)

@@ -1,0 +1,139 @@
+using System;
+using UnityEngine;
+
+// Top-level snapshot written to / read from JSON.
+[Serializable]
+public class PlanetSaveData
+{
+    public string planetName = "Unnamed Planet";
+    public int    seed;
+    public string savedAt;          // human-readable timestamp
+
+    public ShapeSaveData shape  = new ShapeSaveData();
+    public ColorSaveData colors = new ColorSaveData();
+}
+
+// ── Shape ──────────────────────────────────────────────────────────────────
+
+[Serializable]
+public class ShapeSaveData
+{
+    public float planetRadius;
+    public int   noiseSeed;
+    public NoiseLayerSaveData[] noiseLayers;
+}
+
+[Serializable]
+public class NoiseLayerSaveData
+{
+    public bool enabled;
+    public bool useFirstLayerAsMask;
+    public int  filterType;          // 0 = Simple, 1 = Rigid
+    public SimpleNoiseSaveData noise = new SimpleNoiseSaveData();
+    public float weightMultiplier;   // Rigid only
+}
+
+[Serializable]
+public class SimpleNoiseSaveData
+{
+    public float strength;
+    public int   numLayers;
+    public float baseRoughness;
+    public float roughness;
+    public float persistence;
+    public float centreX, centreY, centreZ;
+    public float minValue;
+}
+
+// ── Colors ─────────────────────────────────────────────────────────────────
+
+[Serializable]
+public class ColorSaveData
+{
+    public GradientSaveData  oceanGradient = new GradientSaveData();
+    public BiomeColorSaveData biomes       = new BiomeColorSaveData();
+}
+
+[Serializable]
+public class BiomeColorSaveData
+{
+    public BiomeSaveData[]   biomes      = new BiomeSaveData[0];
+    public SimpleNoiseSaveData noise     = new SimpleNoiseSaveData();
+    public float noiseOffset;
+    public float noiseStrength;
+    public float blendAmount;
+}
+
+[Serializable]
+public class BiomeSaveData
+{
+    public GradientSaveData gradient = new GradientSaveData();
+    public float tintR, tintG, tintB, tintA;
+    public float startHeight;
+    public float tintPercent;
+}
+
+// ── Gradient helpers ────────────────────────────────────────────────────────
+// Unity's JsonUtility cannot serialize Gradient, so we unpack it manually.
+
+[Serializable]
+public class GradientSaveData
+{
+    public GradientColorKeySaveData[] colorKeys = new GradientColorKeySaveData[0];
+    public GradientAlphaKeySaveData[] alphaKeys = new GradientAlphaKeySaveData[0];
+
+    public static GradientSaveData From(Gradient g)
+    {
+        var data = new GradientSaveData();
+
+        data.colorKeys = new GradientColorKeySaveData[g.colorKeys.Length];
+        for (int i = 0; i < g.colorKeys.Length; i++)
+            data.colorKeys[i] = new GradientColorKeySaveData(g.colorKeys[i]);
+
+        data.alphaKeys = new GradientAlphaKeySaveData[g.alphaKeys.Length];
+        for (int i = 0; i < g.alphaKeys.Length; i++)
+            data.alphaKeys[i] = new GradientAlphaKeySaveData(g.alphaKeys[i]);
+
+        return data;
+    }
+
+    public void ApplyTo(Gradient g)
+    {
+        var ck = new GradientColorKey[colorKeys.Length];
+        for (int i = 0; i < colorKeys.Length; i++)
+            ck[i] = colorKeys[i].ToUnity();
+
+        var ak = new GradientAlphaKey[alphaKeys.Length];
+        for (int i = 0; i < alphaKeys.Length; i++)
+            ak[i] = alphaKeys[i].ToUnity();
+
+        g.SetKeys(ck, ak);
+    }
+}
+
+[Serializable]
+public class GradientColorKeySaveData
+{
+    public float r, g, b, a, time;
+
+    public GradientColorKeySaveData() { }
+    public GradientColorKeySaveData(GradientColorKey k)
+    {
+        r = k.color.r; g = k.color.g; b = k.color.b; a = k.color.a;
+        time = k.time;
+    }
+
+    public GradientColorKey ToUnity() =>
+        new GradientColorKey(new Color(r, g, b, a), time);
+}
+
+[Serializable]
+public class GradientAlphaKeySaveData
+{
+    public float alpha, time;
+
+    public GradientAlphaKeySaveData() { }
+    public GradientAlphaKeySaveData(GradientAlphaKey k) { alpha = k.alpha; time = k.time; }
+
+    public GradientAlphaKey ToUnity() => new GradientAlphaKey(alpha, time);
+}

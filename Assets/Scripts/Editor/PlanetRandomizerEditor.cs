@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -6,88 +7,176 @@ public class PlanetRandomizerEditor : Editor
 {
     PlanetRandomizer randomizer;
 
-    void OnEnable() => randomizer = (PlanetRandomizer)target;
+    // State for the "save current state" name field
+    string saveName = "";
+
+    // Cached list of saved planets (refreshed on demand)
+    List<PlanetSaveData> saves;
+    bool savesFoldout = true;
+
+    void OnEnable()
+    {
+        randomizer = (PlanetRandomizer)target;
+        RefreshSaves();
+    }
+
+    void RefreshSaves() => saves = PlanetSaveManager.LoadAll();
 
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
 
-        // Planet reference
         EditorGUILayout.PropertyField(serializedObject.FindProperty("planet"));
         EditorGUILayout.Space(6);
 
-        // ── Seed display ────────────────────────────────────────────────────
+        // ── Seed ────────────────────────────────────────────────────────────
         EditorGUILayout.LabelField("Planet Seed", EditorStyles.boldLabel);
-
         EditorGUILayout.BeginHorizontal();
-
-        // Editable seed field
-        var seedProp = serializedObject.FindProperty("currentSeed");
-        EditorGUILayout.PropertyField(seedProp, GUIContent.none);
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("currentSeed"), GUIContent.none);
+        serializedObject.ApplyModifiedProperties();
 
         if (GUILayout.Button("Apply", GUILayout.Width(54)))
-        {
-            serializedObject.ApplyModifiedProperties();
             randomizer.ApplyCurrentSeed();
-        }
 
         if (GUILayout.Button(new GUIContent("Copy", "Copy seed to clipboard"), GUILayout.Width(44)))
             GUIUtility.systemCopyBuffer = randomizer.currentSeed.ToString();
-
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.Space(4);
-
-        // Randomize button — most prominent action
-        GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("⟳  Randomize New Planet", GUILayout.Height(32)))
+        GUI.backgroundColor = new Color(0.4f, 0.85f, 0.4f);
+        if (GUILayout.Button("⟳  Randomize New Planet", GUILayout.Height(30)))
             randomizer.RandomizePlanet();
         GUI.backgroundColor = Color.white;
 
         EditorGUILayout.Space(10);
 
-        // ── Save slots ──────────────────────────────────────────────────────
-        EditorGUILayout.LabelField("Save Slots", EditorStyles.boldLabel);
-
+        // ── Quick save slots (seed-only) ────────────────────────────────────
+        EditorGUILayout.LabelField("Quick Seed Slots", EditorStyles.boldLabel);
         for (int i = 0; i < PlanetRandomizer.SaveSlotCount; i++)
         {
             EditorGUILayout.BeginHorizontal();
-
             bool occupied = randomizer.SlotIsOccupied(i);
-            string slotLabel = occupied
+            string label  = occupied
                 ? $"Slot {i + 1}  [{randomizer.GetSlotSeed(i)}]"
                 : $"Slot {i + 1}  [empty]";
-
-            EditorGUILayout.LabelField(slotLabel, GUILayout.MinWidth(160));
+            EditorGUILayout.LabelField(label, GUILayout.MinWidth(160));
 
             GUI.enabled = occupied;
-            if (GUILayout.Button("Load", GUILayout.Width(48)))
-                randomizer.LoadFromSlot(i);
+            if (GUILayout.Button("Load", GUILayout.Width(48))) randomizer.LoadFromSlot(i);
             GUI.enabled = true;
-
-            if (GUILayout.Button("Save", GUILayout.Width(48)))
-                randomizer.SaveToSlot(i);
+            if (GUILayout.Button("Save", GUILayout.Width(48))) randomizer.SaveToSlot(i);
 
             GUI.enabled = occupied;
             GUI.backgroundColor = new Color(0.9f, 0.4f, 0.4f);
             if (GUILayout.Button("✕", GUILayout.Width(24)))
             {
                 if (EditorUtility.DisplayDialog("Clear slot?",
-                    $"Remove saved seed {randomizer.GetSlotSeed(i)} from slot {i + 1}?",
-                    "Clear", "Cancel"))
+                        $"Remove seed {randomizer.GetSlotSeed(i)} from slot {i + 1}?",
+                        "Clear", "Cancel"))
                     randomizer.ClearSlot(i);
             }
             GUI.backgroundColor = Color.white;
             GUI.enabled = true;
-
             EditorGUILayout.EndHorizontal();
         }
 
-        EditorGUILayout.Space(4);
+        EditorGUILayout.Space(10);
+
+        // ── Save current planet state (full snapshot with name) ─────────────
+        EditorGUILayout.LabelField("Save Current State", EditorStyles.boldLabel);
+        EditorGUILayout.BeginHorizontal();
+        saveName = EditorGUILayout.TextField(saveName);
+        GUI.enabled = !string.IsNullOrWhiteSpace(saveName);
+        GUI.backgroundColor = new Color(0.4f, 0.6f, 1f);
+        if (GUILayout.Button("Save", GUILayout.Width(54)))
+        {
+            bool proceed = true;
+            if (PlanetSaveManager.Exists(saveName))
+                proceed = EditorUtility.DisplayDialog("Overwrite?",
+                    $"\"{saveName}\" already exists. Overwrite it?", "Overwrite", "Cancel");
+            if (proceed)
+            {
+                randomizer.SaveCurrentState(saveName);
+                RefreshSaves();
+            }
+        }
+        GUI.backgroundColor = Color.white;
+        GUI.enabled = true;
+        EditorGUILayout.EndHorizontal();
         EditorGUILayout.HelpBox(
-            "Save stores the current seed into a slot (persists between sessions).\n" +
-            "Load applies that seed and regenerates the planet.",
+            "Saves ALL current settings (noise, colors, biomes) — not just the seed.\n" +
+            $"Files are written to: .../{System.IO.Path.GetFileName(PlanetSaveManager.SaveDirectory)}/",
             MessageType.None);
+
+        EditorGUILayout.Space(10);
+
+        // ── Saved planets list ──────────────────────────────────────────────
+        EditorGUILayout.BeginHorizontal();
+        savesFoldout = EditorGUILayout.Foldout(savesFoldout, $"Saved Planets  ({saves.Count})", true, EditorStyles.foldoutHeader);
+        if (GUILayout.Button("↺", GUILayout.Width(26), GUILayout.Height(18)))
+            RefreshSaves();
+        EditorGUILayout.EndHorizontal();
+
+        if (savesFoldout)
+        {
+            if (saves.Count == 0)
+            {
+                EditorGUILayout.HelpBox("No saved planets yet.", MessageType.None);
+            }
+            else
+            {
+                foreach (var save in saves)
+                {
+                    EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+                    // Name + seed + date on one line
+                    EditorGUILayout.BeginHorizontal();
+                    EditorGUILayout.LabelField(
+                        save.planetName,
+                        EditorStyles.boldLabel,
+                        GUILayout.MinWidth(120));
+                    EditorGUILayout.LabelField(
+                        $"seed {save.seed}",
+                        EditorStyles.miniLabel,
+                        GUILayout.Width(90));
+                    EditorGUILayout.LabelField(
+                        save.savedAt,
+                        EditorStyles.miniLabel);
+                    EditorGUILayout.EndHorizontal();
+
+                    // Biome count summary
+                    int biomeCount = save.colors?.biomes?.biomes?.Length ?? 0;
+                    EditorGUILayout.LabelField(
+                        $"{biomeCount} biome{(biomeCount != 1 ? "s" : "")}  |  radius {save.shape?.planetRadius:F0}",
+                        EditorStyles.miniLabel);
+
+                    EditorGUILayout.BeginHorizontal();
+                    GUI.backgroundColor = new Color(0.4f, 0.85f, 0.4f);
+                    if (GUILayout.Button("Load", GUILayout.Height(22)))
+                        randomizer.LoadFromSave(save);
+                    GUI.backgroundColor = Color.white;
+
+                    if (GUILayout.Button(new GUIContent("Copy name", "Copy planet name to the save field above"),
+                            GUILayout.Width(80), GUILayout.Height(22)))
+                        saveName = save.planetName;
+
+                    GUI.backgroundColor = new Color(0.9f, 0.4f, 0.4f);
+                    if (GUILayout.Button("Delete", GUILayout.Width(58), GUILayout.Height(22)))
+                    {
+                        if (EditorUtility.DisplayDialog("Delete planet?",
+                                $"Permanently delete \"{save.planetName}\"?", "Delete", "Cancel"))
+                        {
+                            PlanetSaveManager.Delete(save.planetName);
+                            RefreshSaves();
+                        }
+                    }
+                    GUI.backgroundColor = Color.white;
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.EndVertical();
+                    EditorGUILayout.Space(2);
+                }
+            }
+        }
 
         serializedObject.ApplyModifiedProperties();
     }

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b17322e4da468ef4caeb2d2914e0f5c4, type: 3}
   m_Name: Shape
   m_EditorClassIdentifier: Assembly-CSharp-Editor::ShapeSettings
-  seed: 0
+  seed: 250697836
   planetRadius: 6
   noiseLayers:
   - enabled: 1
@@ -20,13 +20,13 @@ MonoBehaviour:
     noiseSettings:
       filterType: 0
       simpleNoiseSettings:
-        strength: 0.06
-        numLayers: 4
-        baseRoughness: 0.8
-        roughness: 2.21
-        persistence: 0.5
-        centre: {x: 0, y: 0, z: 0}
-        minValue: 0.75
+        strength: 0.21432722
+        numLayers: 3
+        baseRoughness: 0.97
+        roughness: 3.84
+        persistence: 0.5605688
+        centre: {x: 7.428661, y: -6.895178, z: -8.809532}
+        minValue: 0.8444679
       rigidNoiseSettings:
         strength: 1
         numLayers: 1
@@ -41,19 +41,19 @@ MonoBehaviour:
     noiseSettings:
       filterType: 1
       simpleNoiseSettings:
-        strength: 1
+        strength: 0.23091066
         numLayers: 1
-        baseRoughness: 1
-        roughness: 2
-        persistence: 0.5
-        centre: {x: 0, y: 0, z: 0}
-        minValue: 0
+        baseRoughness: 2.0242395
+        roughness: 3.0678744
+        persistence: 0.4864029
+        centre: {x: 0.17141438, y: -2.854763, z: -6.6212993}
+        minValue: 0.87404776
       rigidNoiseSettings:
-        strength: 2.35
-        numLayers: 4
-        baseRoughness: 1.93
-        roughness: 2.83
-        persistence: 0.5
-        centre: {x: 0, y: 0, z: 0}
-        minValue: 0.37
-        weightMultiplier: 0.93
+        strength: 0.23091066
+        numLayers: 1
+        baseRoughness: 2.0242395
+        roughness: 3.0678744
+        persistence: 0.4864029
+        centre: {x: 0.17141438, y: -2.854763, z: -6.6212993}
+        minValue: 0.87404776
+        weightMultiplier: 0.4697126

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AtmosphereSettings
   atmosphereScale: 1.33
   sunIntensity: 1.99
-  densityFalloff: 14.1
+  densityFalloff: 17.67
   scatteringStrength: 2.96
   wavelengths: {x: 786.9, y: 613.1, z: 466.7}
   mieScatteringStrength: 10

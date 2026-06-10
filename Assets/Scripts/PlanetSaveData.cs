@@ -12,6 +12,7 @@ public class PlanetSaveData
     public ShapeSaveData      shape      = new ShapeSaveData();
     public ColorSaveData      colors     = new ColorSaveData();
     public AtmosphereSaveData atmosphere = new AtmosphereSaveData();
+    public CloudSaveData      clouds     = new CloudSaveData();
 }
 
 // ── Shape ──────────────────────────────────────────────────────────────────
@@ -137,6 +138,29 @@ public class GradientAlphaKeySaveData
     public GradientAlphaKeySaveData(GradientAlphaKey k) { alpha = k.alpha; time = k.time; }
 
     public GradientAlphaKey ToUnity() => new GradientAlphaKey(alpha, time);
+}
+
+// ── Clouds ─────────────────────────────────────────────────────────────────
+
+[Serializable]
+public class CloudSaveData
+{
+    public float cloudLayerScale      = 1.02f;
+    public float cloudLayerDepth      = 0.04f;
+    public float densityThreshold     = 0.40f;
+    public float densityMultiplier    = 4f;
+    public float lightAbsorption      = 0.75f;
+    public float lightAbsorptionSun   = 2f;
+    public float darknessThreshold    = 0.15f;
+    public float tintR = 1, tintG = 1, tintB = 1, tintA = 1;
+    public float noiseScale           = 5f;
+    public float noiseOffsetX, noiseOffsetY, noiseOffsetZ;
+    public float animationSpeed       = 0.03f;
+    public int   marchPoints          = 16;
+    public int   lightMarchPoints     = 6;
+    public int   textureResolution    = 64;
+    public int   numWorleyCells       = 8;
+    public int   noiseSeed            = 42;
 }
 
 // ── Atmosphere ─────────────────────────────────────────────────────────────

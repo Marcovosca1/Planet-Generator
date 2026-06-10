@@ -9,6 +9,7 @@ public class PlanetEditor : Editor
     Editor shapeEditor;
     Editor colorEditor;
     Editor atmosphereEditor;
+    Editor cloudEditor;
 
     public override void OnInspectorGUI()
     {
@@ -29,6 +30,7 @@ public class PlanetEditor : Editor
         DrawSettingsEditor(planet.shapeSettings,      planet.OnShapeSettingsUpdated,      ref planet.shapeSettingsFoldout,      ref shapeEditor);
         DrawSettingsEditor(planet.colorSettings,      planet.OnColourSettingsUpdated,      ref planet.colorSettingsFoldout,      ref colorEditor);
         DrawSettingsEditor(planet.atmosphereSettings, planet.OnAtmosphereSettingsUpdated,  ref planet.atmosphereSettingsFoldout, ref atmosphereEditor);
+        DrawSettingsEditor(planet.cloudSettings,      planet.OnCloudSettingsUpdated,       ref planet.cloudSettingsFoldout,      ref cloudEditor);
     }
 
     void DrawSettingsEditor(Object settings, System.Action onSettingsUpdated, ref bool foldout, ref Editor editor)

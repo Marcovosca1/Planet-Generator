@@ -12,16 +12,15 @@ public class Planet : MonoBehaviour
     public enum FaceRenderMask { All, Top, Bottom, Left, Right, Front, Back }
     public FaceRenderMask faceRenderMask;
 
-    public ShapeSettings shapeSettings;
-    public ColorSettings colorSettings;
+    public ShapeSettings      shapeSettings;
+    public ColorSettings      colorSettings;
     public AtmosphereSettings atmosphereSettings;
+    public CloudSettings      cloudSettings;
 
-    [HideInInspector]
-    public bool shapeSettingsFoldout;
-    [HideInInspector]
-    public bool colorSettingsFoldout;
-    [HideInInspector]
-    public bool atmosphereSettingsFoldout;
+    [HideInInspector] public bool shapeSettingsFoldout;
+    [HideInInspector] public bool colorSettingsFoldout;
+    [HideInInspector] public bool atmosphereSettingsFoldout;
+    [HideInInspector] public bool cloudSettingsFoldout;
 
     ShapeGenerator shapeGenerator = new ShapeGenerator();
     ColorGenerator colorGenerator = new ColorGenerator();
@@ -111,6 +110,12 @@ public class Planet : MonoBehaviour
     {
         if (autoUpdate)
             GetComponent<AtmosphereController>()?.PushToShader();
+    }
+
+    public void OnCloudSettingsUpdated()
+    {
+        if (autoUpdate)
+            GetComponent<CloudController>()?.PushToShader();
     }
 
     void GenerateMesh()

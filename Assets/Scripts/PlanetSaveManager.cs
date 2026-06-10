@@ -62,7 +62,8 @@ public static class PlanetSaveManager
 
     public static PlanetSaveData Capture(string planetName, int seed,
                                          ShapeSettings shape, ColorSettings colors,
-                                         AtmosphereSettings atmosphere = null)
+                                         AtmosphereSettings atmosphere = null,
+                                         CloudSettings clouds = null)
     {
         var data = new PlanetSaveData
         {
@@ -71,8 +72,38 @@ public static class PlanetSaveManager
             shape      = CaptureShape(shape),
             colors     = CaptureColors(colors),
             atmosphere = CaptureAtmosphere(atmosphere),
+            clouds     = CaptureClouds(clouds),
         };
         return data;
+    }
+
+    static CloudSaveData CaptureClouds(CloudSettings c)
+    {
+        if (c == null) return new CloudSaveData();
+        return new CloudSaveData
+        {
+            cloudLayerScale    = c.cloudLayerScale,
+            cloudLayerDepth    = c.cloudLayerDepth,
+            densityThreshold   = c.densityThreshold,
+            densityMultiplier  = c.densityMultiplier,
+            lightAbsorption    = c.lightAbsorption,
+            lightAbsorptionSun = c.lightAbsorptionSun,
+            darknessThreshold  = c.darknessThreshold,
+            tintR              = c.tint.r,
+            tintG              = c.tint.g,
+            tintB              = c.tint.b,
+            tintA              = c.tint.a,
+            noiseScale         = c.noiseScale,
+            noiseOffsetX       = c.noiseOffset.x,
+            noiseOffsetY       = c.noiseOffset.y,
+            noiseOffsetZ       = c.noiseOffset.z,
+            animationSpeed     = c.animationSpeed,
+            marchPoints        = c.marchPoints,
+            lightMarchPoints   = c.lightMarchPoints,
+            textureResolution  = c.textureResolution,
+            numWorleyCells     = c.numWorleyCells,
+            noiseSeed          = c.noiseSeed,
+        };
     }
 
     static AtmosphereSaveData CaptureAtmosphere(AtmosphereSettings a)
@@ -177,12 +208,34 @@ public static class PlanetSaveManager
     // ── Snapshot apply (data → settings) ────────────────────────────────────
 
     public static void Apply(PlanetSaveData data, ShapeSettings shape, ColorSettings colors,
-                             AtmosphereSettings atmosphere = null)
+                             AtmosphereSettings atmosphere = null, CloudSettings clouds = null)
     {
         ApplyShape(data.shape, shape);
         ApplyColors(data.colors, colors);
         if (atmosphere != null && data.atmosphere != null)
             ApplyAtmosphere(data.atmosphere, atmosphere);
+        if (clouds != null && data.clouds != null)
+            ApplyClouds(data.clouds, clouds);
+    }
+
+    static void ApplyClouds(CloudSaveData d, CloudSettings c)
+    {
+        c.cloudLayerScale    = d.cloudLayerScale;
+        c.cloudLayerDepth    = d.cloudLayerDepth;
+        c.densityThreshold   = d.densityThreshold;
+        c.densityMultiplier  = d.densityMultiplier;
+        c.lightAbsorption    = d.lightAbsorption;
+        c.lightAbsorptionSun = d.lightAbsorptionSun;
+        c.darknessThreshold  = d.darknessThreshold;
+        c.tint               = new Color(d.tintR, d.tintG, d.tintB, d.tintA);
+        c.noiseScale         = d.noiseScale;
+        c.noiseOffset        = new Vector3(d.noiseOffsetX, d.noiseOffsetY, d.noiseOffsetZ);
+        c.animationSpeed     = d.animationSpeed;
+        c.marchPoints        = d.marchPoints;
+        c.lightMarchPoints   = d.lightMarchPoints;
+        c.textureResolution  = d.textureResolution;
+        c.numWorleyCells     = d.numWorleyCells;
+        c.noiseSeed          = d.noiseSeed;
     }
 
     static void ApplyAtmosphere(AtmosphereSaveData d, AtmosphereSettings a)

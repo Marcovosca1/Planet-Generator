@@ -310,6 +310,7 @@ GameObject:
   - component: {fileID: 161999507}
   - component: {fileID: 161999508}
   - component: {fileID: 161999510}
+  - component: {fileID: 161999511}
   - component: {fileID: 161999509}
   m_Layer: 0
   m_Name: Planet
@@ -357,9 +358,11 @@ MonoBehaviour:
   shapeSettings: {fileID: 11400000, guid: bc66f2aa5e2ee5d4581143bcb48218e9, type: 2}
   colorSettings: {fileID: 11400000, guid: df6ab2faa9bdec74a8cf6197ef7313ef, type: 2}
   atmosphereSettings: {fileID: 11400000, guid: 647d101b43905204e92437e44a6e20b6, type: 2}
+  cloudSettings: {fileID: 11400000, guid: f6fa4df0d2b69724d9d53e6a213b07d2, type: 2}
   shapeSettingsFoldout: 1
   colorSettingsFoldout: 0
   atmosphereSettingsFoldout: 1
+  cloudSettingsFoldout: 0
   meshFilters:
   - {fileID: 142345527}
   - {fileID: 86150996}
@@ -397,6 +400,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 888e622f51c5e2f4f91e9dbc6105e22c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AtmosphereController
+  planet: {fileID: 161999508}
+  sun: {fileID: 410087040}
+--- !u!114 &161999511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161999506}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2859282f2234e846934de3ebf94f399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CloudController
   planet: {fileID: 161999508}
   sun: {fileID: 410087040}
 --- !u!43 &179538285

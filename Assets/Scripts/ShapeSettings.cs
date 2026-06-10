@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu()]
+[CreateAssetMenu(menuName = "Planet/Shape Settings")]
 public class ShapeSettings : ScriptableObject
 {
     public int seed;

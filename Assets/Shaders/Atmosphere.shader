@@ -94,7 +94,7 @@ Shader "Custom/Atmosphere"
                 int   n    = max(2, _NumOpticalDepthPoints);
                 float step = len / (n - 1);
                 float od   = 0;
-                for (int i = 0; i < n; i++)
+                [loop] for (int i = 0; i < n; i++)
                     od += DensityAtPoint(origin + dir * (i * step)) * step;
                 return od;
             }
@@ -172,7 +172,7 @@ Shader "Custom/Atmosphere"
                 float3 inScatter     = 0;
                 float  viewOptDepth  = 0;  // accumulated incrementally for efficiency
 
-                for (int i = 0; i < n; i++)
+                [loop] for (int i = 0; i < n; i++)
                 {
                     float3 samplePt = startP + rayDir * (i * stepSize);
                     float  density  = DensityAtPoint(samplePt);

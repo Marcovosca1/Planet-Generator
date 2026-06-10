@@ -82,8 +82,8 @@ public class Planet : MonoBehaviour
         Initialize();
         GenerateMesh();
         GenerateColors();
-        GenerateOcean();
-        GenerateClouds();
+        //GenerateOcean();
+        //GenerateClouds();
     }
 
     public void OnShapeSettingsUpdated() 

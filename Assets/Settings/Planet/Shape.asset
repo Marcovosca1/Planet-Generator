@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b17322e4da468ef4caeb2d2914e0f5c4, type: 3}
   m_Name: Shape
   m_EditorClassIdentifier: Assembly-CSharp-Editor::ShapeSettings
+  seed: 0
   planetRadius: 6
   noiseLayers:
   - enabled: 1

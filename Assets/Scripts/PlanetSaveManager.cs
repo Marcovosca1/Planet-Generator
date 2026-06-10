@@ -61,7 +61,8 @@ public static class PlanetSaveManager
     // ── Snapshot capture (settings → data) ─────────────────────────────────
 
     public static PlanetSaveData Capture(string planetName, int seed,
-                                         ShapeSettings shape, ColorSettings colors)
+                                         ShapeSettings shape, ColorSettings colors,
+                                         AtmosphereSettings atmosphere = null)
     {
         var data = new PlanetSaveData
         {
@@ -69,8 +70,28 @@ public static class PlanetSaveManager
             seed       = seed,
             shape      = CaptureShape(shape),
             colors     = CaptureColors(colors),
+            atmosphere = CaptureAtmosphere(atmosphere),
         };
         return data;
+    }
+
+    static AtmosphereSaveData CaptureAtmosphere(AtmosphereSettings a)
+    {
+        if (a == null) return new AtmosphereSaveData();
+        return new AtmosphereSaveData
+        {
+            atmosphereScale       = a.atmosphereScale,
+            sunIntensity          = a.sunIntensity,
+            densityFalloff        = a.densityFalloff,
+            scatteringStrength    = a.scatteringStrength,
+            wavelengthR           = a.wavelengths.x,
+            wavelengthG           = a.wavelengths.y,
+            wavelengthB           = a.wavelengths.z,
+            mieScatteringStrength = a.mieScatteringStrength,
+            mieG                  = a.mieG,
+            inScatterPoints       = a.inScatterPoints,
+            opticalDepthPoints    = a.opticalDepthPoints,
+        };
     }
 
     static ShapeSaveData CaptureShape(ShapeSettings s)
@@ -155,10 +176,26 @@ public static class PlanetSaveManager
 
     // ── Snapshot apply (data → settings) ────────────────────────────────────
 
-    public static void Apply(PlanetSaveData data, ShapeSettings shape, ColorSettings colors)
+    public static void Apply(PlanetSaveData data, ShapeSettings shape, ColorSettings colors,
+                             AtmosphereSettings atmosphere = null)
     {
         ApplyShape(data.shape, shape);
         ApplyColors(data.colors, colors);
+        if (atmosphere != null && data.atmosphere != null)
+            ApplyAtmosphere(data.atmosphere, atmosphere);
+    }
+
+    static void ApplyAtmosphere(AtmosphereSaveData d, AtmosphereSettings a)
+    {
+        a.atmosphereScale       = d.atmosphereScale;
+        a.sunIntensity          = d.sunIntensity;
+        a.densityFalloff        = d.densityFalloff;
+        a.scatteringStrength    = d.scatteringStrength;
+        a.wavelengths           = new Vector3(d.wavelengthR, d.wavelengthG, d.wavelengthB);
+        a.mieScatteringStrength = d.mieScatteringStrength;
+        a.mieG                  = d.mieG;
+        a.inScatterPoints       = d.inScatterPoints;
+        a.opticalDepthPoints    = d.opticalDepthPoints;
     }
 
     static void ApplyShape(ShapeSaveData d, ShapeSettings s)

@@ -14,11 +14,14 @@ public class Planet : MonoBehaviour
 
     public ShapeSettings shapeSettings;
     public ColorSettings colorSettings;
+    public AtmosphereSettings atmosphereSettings;
 
     [HideInInspector]
     public bool shapeSettingsFoldout;
     [HideInInspector]
     public bool colorSettingsFoldout;
+    [HideInInspector]
+    public bool atmosphereSettingsFoldout;
 
     ShapeGenerator shapeGenerator = new ShapeGenerator();
     ColorGenerator colorGenerator = new ColorGenerator();
@@ -102,6 +105,12 @@ public class Planet : MonoBehaviour
             Initialize();
             GenerateColors();
         }
+    }
+
+    public void OnAtmosphereSettingsUpdated()
+    {
+        if (autoUpdate)
+            GetComponent<AtmosphereController>()?.PushToShader();
     }
 
     void GenerateMesh()

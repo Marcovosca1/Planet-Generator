@@ -9,8 +9,9 @@ public class PlanetSaveData
     public int    seed;
     public string savedAt;          // human-readable timestamp
 
-    public ShapeSaveData shape  = new ShapeSaveData();
-    public ColorSaveData colors = new ColorSaveData();
+    public ShapeSaveData      shape      = new ShapeSaveData();
+    public ColorSaveData      colors     = new ColorSaveData();
+    public AtmosphereSaveData atmosphere = new AtmosphereSaveData();
 }
 
 // ── Shape ──────────────────────────────────────────────────────────────────
@@ -136,4 +137,22 @@ public class GradientAlphaKeySaveData
     public GradientAlphaKeySaveData(GradientAlphaKey k) { alpha = k.alpha; time = k.time; }
 
     public GradientAlphaKey ToUnity() => new GradientAlphaKey(alpha, time);
+}
+
+// ── Atmosphere ─────────────────────────────────────────────────────────────
+
+[Serializable]
+public class AtmosphereSaveData
+{
+    public float atmosphereScale        = 1.15f;
+    public float sunIntensity           = 20f;
+    public float densityFalloff         = 7f;
+    public float scatteringStrength     = 20f;
+    public float wavelengthR            = 700f;
+    public float wavelengthG            = 530f;
+    public float wavelengthB            = 440f;
+    public float mieScatteringStrength  = 1f;
+    public float mieG                   = 0.85f;
+    public int   inScatterPoints        = 10;
+    public int   opticalDepthPoints     = 10;
 }

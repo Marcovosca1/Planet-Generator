@@ -1,7 +1,7 @@
 {
     "planetName": "Earth",
     "seed": 1776727898,
-    "savedAt": "2026-06-10 16:44:29",
+    "savedAt": "2026-06-10 21:30:49",
     "shape": {
         "planetRadius": 6.0,
         "noiseSeed": 1776727898,
@@ -260,5 +260,18 @@
             "noiseStrength": 0.4000000059604645,
             "blendAmount": 0.22599999606609345
         }
+    },
+    "atmosphere": {
+        "atmosphereScale": 1.3300000429153443,
+        "sunIntensity": 1.9900000095367432,
+        "densityFalloff": 14.100000381469727,
+        "scatteringStrength": 2.9600000381469728,
+        "wavelengthR": 786.9000244140625,
+        "wavelengthG": 613.0999755859375,
+        "wavelengthB": 466.70001220703127,
+        "mieScatteringStrength": 10.0,
+        "mieG": 0.9990000128746033,
+        "inScatterPoints": 20,
+        "opticalDepthPoints": 10
     }
 }

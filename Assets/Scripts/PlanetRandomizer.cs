@@ -58,7 +58,7 @@ public class PlanetRandomizer : MonoBehaviour
     {
         var data = PlanetSaveManager.Capture(
             planetName, currentSeed,
-            planet.shapeSettings, planet.colorSettings);
+            planet.shapeSettings, planet.colorSettings, planet.atmosphereSettings);
         PlanetSaveManager.Save(data);
         Debug.Log($"[PlanetRandomizer] Saved \"{planetName}\" to {PlanetSaveManager.SaveDirectory}");
     }
@@ -67,7 +67,7 @@ public class PlanetRandomizer : MonoBehaviour
     public void LoadFromSave(PlanetSaveData data)
     {
         currentSeed = data.seed;
-        PlanetSaveManager.Apply(data, planet.shapeSettings, planet.colorSettings);
+        PlanetSaveManager.Apply(data, planet.shapeSettings, planet.colorSettings, planet.atmosphereSettings);
         planet.GeneratePlanet();
         OnPlanetRandomized?.Invoke(currentSeed);
         Debug.Log($"[PlanetRandomizer] Loaded \"{data.planetName}\"");

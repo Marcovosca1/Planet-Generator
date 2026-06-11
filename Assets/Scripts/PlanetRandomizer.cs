@@ -59,7 +59,8 @@ public class PlanetRandomizer : MonoBehaviour
         var data = PlanetSaveManager.Capture(
             planetName, currentSeed,
             planet.shapeSettings, planet.colorSettings,
-            planet.atmosphereSettings, planet.cloudSettings);
+            planet.atmosphereSettings, planet.cloudSettings,
+            planet.vegetationSettings);
         PlanetSaveManager.Save(data);
         Debug.Log($"[PlanetRandomizer] Saved \"{planetName}\" to {PlanetSaveManager.SaveDirectory}");
     }
@@ -69,7 +70,8 @@ public class PlanetRandomizer : MonoBehaviour
     {
         currentSeed = data.seed;
         PlanetSaveManager.Apply(data, planet.shapeSettings, planet.colorSettings,
-                                planet.atmosphereSettings, planet.cloudSettings);
+                                planet.atmosphereSettings, planet.cloudSettings,
+                                planet.vegetationSettings);
         planet.GeneratePlanet();
         OnPlanetRandomized?.Invoke(currentSeed);
         Debug.Log($"[PlanetRandomizer] Loaded \"{data.planetName}\"");
@@ -88,11 +90,13 @@ public class PlanetRandomizer : MonoBehaviour
         RandomizeShape(planet.shapeSettings);
         RandomizeColors(planet.colorSettings);
 
-        // Clouds are part of every full randomization.
-        // We randomize values but intentionally leave active unchanged so that
-        // a player who manually disabled clouds doesn't have them forced back on.
+        // Clouds — randomize values but leave active unchanged.
         if (planet.cloudSettings != null)
             ApplyRandomClouds(planet.cloudSettings);
+
+        // Vegetation — same: randomize numerical params, leave active unchanged.
+        if (planet.vegetationSettings != null)
+            ApplyRandomVegetation(planet.vegetationSettings);
 
         planet.GeneratePlanet();
         OnPlanetRandomized?.Invoke(seed);
@@ -243,6 +247,32 @@ public class PlanetRandomizer : MonoBehaviour
         c.animationSpeed = Random.Range(0.01f, 0.07f);
         c.numWorleyCells = Random.Range(4, 15);
         c.noiseSeed      = Random.Range(0, int.MaxValue);
+    }
+
+    // ── Vegetation ────────────────────────────────────────────────────────────
+
+    // Called by the editor "Randomize Vegetation" button — always enables vegetation too.
+    public void RandomizeVegetation()
+    {
+        if (planet == null || planet.vegetationSettings == null) return;
+        ApplyRandomVegetation(planet.vegetationSettings);
+        planet.vegetationSettings.active = true;
+        planet.OnVegetationSettingsUpdated();
+    }
+
+    void ApplyRandomVegetation(VegetationSettings v)
+    {
+        v.minElevation = Random.Range(0.02f, 0.15f);
+        v.maxElevation = Random.Range(0.50f, 0.85f);
+
+        if (v.biomeRules == null) return;
+        foreach (var rule in v.biomeRules)
+        {
+            rule.density = Random.Range(0.3f, 1.0f);
+            float sMin = Random.Range(0.6f, 1.0f);
+            float sMax = sMin + Random.Range(0.1f, 0.6f);
+            rule.scaleRange = new Vector2(sMin, sMax);
+        }
     }
 
     static void SetTwoKeyGradient(Gradient g, Color start, Color end)

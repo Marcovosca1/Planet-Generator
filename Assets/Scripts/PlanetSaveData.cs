@@ -9,10 +9,11 @@ public class PlanetSaveData
     public int    seed;
     public string savedAt;          // human-readable timestamp
 
-    public ShapeSaveData      shape      = new ShapeSaveData();
-    public ColorSaveData      colors     = new ColorSaveData();
-    public AtmosphereSaveData atmosphere = new AtmosphereSaveData();
-    public CloudSaveData      clouds     = new CloudSaveData();
+    public ShapeSaveData       shape      = new ShapeSaveData();
+    public ColorSaveData       colors     = new ColorSaveData();
+    public AtmosphereSaveData  atmosphere = new AtmosphereSaveData();
+    public CloudSaveData       clouds     = new CloudSaveData();
+    public VegetationSaveData  vegetation = new VegetationSaveData();
 }
 
 // ── Shape ──────────────────────────────────────────────────────────────────
@@ -180,4 +181,28 @@ public class AtmosphereSaveData
     public float mieG                   = 0.85f;
     public int   inScatterPoints        = 10;
     public int   opticalDepthPoints     = 10;
+}
+
+// ── Vegetation ─────────────────────────────────────────────────────────────
+
+[Serializable]
+public class VegetationSaveData
+{
+    public bool  active        = true;
+    public int   sampleCount   = 3000;
+    public float minElevation  = 0.05f;
+    public float maxElevation  = 0.75f;
+    public float nearDistance  = 60f;
+    public float farDistance   = 250f;
+    public BiomeRuleSaveData[] biomeRules = new BiomeRuleSaveData[0];
+}
+
+[Serializable]
+public class BiomeRuleSaveData
+{
+    public float biomeIndexMin = 0.2f;
+    public float biomeIndexMax = 0.6f;
+    public float density       = 0.8f;
+    public float scaleMin      = 0.8f;
+    public float scaleMax      = 1.2f;
 }

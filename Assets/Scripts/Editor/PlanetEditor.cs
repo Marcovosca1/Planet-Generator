@@ -10,6 +10,7 @@ public class PlanetEditor : Editor
     Editor colorEditor;
     Editor atmosphereEditor;
     Editor cloudEditor;
+    Editor vegetationEditor;
 
     public override void OnInspectorGUI()
     {
@@ -27,10 +28,11 @@ public class PlanetEditor : Editor
             planet.GeneratePlanet();
         }
 
-        DrawSettingsEditor(planet.shapeSettings,      planet.OnShapeSettingsUpdated,      ref planet.shapeSettingsFoldout,      ref shapeEditor);
-        DrawSettingsEditor(planet.colorSettings,      planet.OnColourSettingsUpdated,      ref planet.colorSettingsFoldout,      ref colorEditor);
-        DrawSettingsEditor(planet.atmosphereSettings, planet.OnAtmosphereSettingsUpdated,  ref planet.atmosphereSettingsFoldout, ref atmosphereEditor);
-        DrawSettingsEditor(planet.cloudSettings,      planet.OnCloudSettingsUpdated,       ref planet.cloudSettingsFoldout,      ref cloudEditor);
+        DrawSettingsEditor(planet.shapeSettings,       planet.OnShapeSettingsUpdated,       ref planet.shapeSettingsFoldout,       ref shapeEditor);
+        DrawSettingsEditor(planet.colorSettings,       planet.OnColourSettingsUpdated,      ref planet.colorSettingsFoldout,       ref colorEditor);
+        DrawSettingsEditor(planet.atmosphereSettings,  planet.OnAtmosphereSettingsUpdated,  ref planet.atmosphereSettingsFoldout,  ref atmosphereEditor);
+        DrawSettingsEditor(planet.cloudSettings,       planet.OnCloudSettingsUpdated,       ref planet.cloudSettingsFoldout,       ref cloudEditor);
+        DrawSettingsEditor(planet.vegetationSettings,  planet.OnVegetationSettingsUpdated,  ref planet.vegetationSettingsFoldout,  ref vegetationEditor);
     }
 
     void DrawSettingsEditor(Object settings, System.Action onSettingsUpdated, ref bool foldout, ref Editor editor)

@@ -63,7 +63,8 @@ public static class PlanetSaveManager
     public static PlanetSaveData Capture(string planetName, int seed,
                                          ShapeSettings shape, ColorSettings colors,
                                          AtmosphereSettings atmosphere = null,
-                                         CloudSettings clouds = null)
+                                         CloudSettings clouds = null,
+                                         VegetationSettings vegetation = null)
     {
         var data = new PlanetSaveData
         {
@@ -73,6 +74,7 @@ public static class PlanetSaveManager
             colors     = CaptureColors(colors),
             atmosphere = CaptureAtmosphere(atmosphere),
             clouds     = CaptureClouds(clouds),
+            vegetation = CaptureVegetation(vegetation),
         };
         return data;
     }
@@ -124,6 +126,37 @@ public static class PlanetSaveManager
             inScatterPoints       = a.inScatterPoints,
             opticalDepthPoints    = a.opticalDepthPoints,
         };
+    }
+
+    static VegetationSaveData CaptureVegetation(VegetationSettings v)
+    {
+        if (v == null) return new VegetationSaveData();
+        var d = new VegetationSaveData
+        {
+            active       = v.active,
+            sampleCount  = v.sampleCount,
+            minElevation = v.minElevation,
+            maxElevation = v.maxElevation,
+            nearDistance = v.nearDistance,
+            farDistance  = v.farDistance,
+        };
+        if (v.biomeRules != null)
+        {
+            d.biomeRules = new BiomeRuleSaveData[v.biomeRules.Length];
+            for (int i = 0; i < v.biomeRules.Length; i++)
+            {
+                var r = v.biomeRules[i];
+                d.biomeRules[i] = new BiomeRuleSaveData
+                {
+                    biomeIndexMin = r.biomeIndexMin,
+                    biomeIndexMax = r.biomeIndexMax,
+                    density       = r.density,
+                    scaleMin      = r.scaleRange.x,
+                    scaleMax      = r.scaleRange.y,
+                };
+            }
+        }
+        return d;
     }
 
     static ShapeSaveData CaptureShape(ShapeSettings s)
@@ -209,7 +242,8 @@ public static class PlanetSaveManager
     // ── Snapshot apply (data → settings) ────────────────────────────────────
 
     public static void Apply(PlanetSaveData data, ShapeSettings shape, ColorSettings colors,
-                             AtmosphereSettings atmosphere = null, CloudSettings clouds = null)
+                             AtmosphereSettings atmosphere = null, CloudSettings clouds = null,
+                             VegetationSettings vegetation = null)
     {
         ApplyShape(data.shape, shape);
         ApplyColors(data.colors, colors);
@@ -217,6 +251,30 @@ public static class PlanetSaveManager
             ApplyAtmosphere(data.atmosphere, atmosphere);
         if (clouds != null && data.clouds != null)
             ApplyClouds(data.clouds, clouds);
+        if (vegetation != null && data.vegetation != null)
+            ApplyVegetation(data.vegetation, vegetation);
+    }
+
+    static void ApplyVegetation(VegetationSaveData d, VegetationSettings v)
+    {
+        v.active       = d.active;
+        v.sampleCount  = d.sampleCount;
+        v.minElevation = d.minElevation;
+        v.maxElevation = d.maxElevation;
+        v.nearDistance = d.nearDistance;
+        v.farDistance  = d.farDistance;
+
+        if (d.biomeRules == null) return;
+        int count = Mathf.Min(d.biomeRules.Length, v.biomeRules?.Length ?? 0);
+        for (int i = 0; i < count; i++)
+        {
+            var src = d.biomeRules[i];
+            var dst = v.biomeRules[i];
+            dst.biomeIndexMin = src.biomeIndexMin;
+            dst.biomeIndexMax = src.biomeIndexMax;
+            dst.density       = src.density;
+            dst.scaleRange    = new UnityEngine.Vector2(src.scaleMin, src.scaleMax);
+        }
     }
 
     static void ApplyClouds(CloudSaveData d, CloudSettings c)

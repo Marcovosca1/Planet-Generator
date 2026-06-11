@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ca868ae07a5c3a4687dc4cd9d60cc09, type: 3}
   m_Name: Atmosphere
   m_EditorClassIdentifier: Assembly-CSharp::AtmosphereSettings
-  atmosphereScale: 1.25
+  atmosphereScale: 1.33
   sunIntensity: 1.99
-  densityFalloff: 17.67
+  densityFalloff: 14.1
   scatteringStrength: 2.96
   wavelengths: {x: 786.9, y: 613.1, z: 466.7}
   mieScatteringStrength: 10

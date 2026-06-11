@@ -12,18 +12,24 @@ public class Planet : MonoBehaviour
     public enum FaceRenderMask { All, Top, Bottom, Left, Right, Front, Back }
     public FaceRenderMask faceRenderMask;
 
-    public ShapeSettings      shapeSettings;
-    public ColorSettings      colorSettings;
-    public AtmosphereSettings atmosphereSettings;
-    public CloudSettings      cloudSettings;
+    public ShapeSettings       shapeSettings;
+    public ColorSettings       colorSettings;
+    public AtmosphereSettings  atmosphereSettings;
+    public CloudSettings       cloudSettings;
+    public VegetationSettings  vegetationSettings;
 
     [HideInInspector] public bool shapeSettingsFoldout;
     [HideInInspector] public bool colorSettingsFoldout;
     [HideInInspector] public bool atmosphereSettingsFoldout;
     [HideInInspector] public bool cloudSettingsFoldout;
+    [HideInInspector] public bool vegetationSettingsFoldout;
 
     ShapeGenerator shapeGenerator = new ShapeGenerator();
     ColorGenerator colorGenerator = new ColorGenerator();
+
+    // Exposed so PlanetVegetation can read elevation + biome data after mesh generation.
+    public ShapeGenerator ShapeGen => shapeGenerator;
+    public ColorGenerator ColorGen => colorGenerator;
 
     [SerializeField, HideInInspector]
     MeshFilter[] meshFilters;
@@ -84,6 +90,7 @@ public class Planet : MonoBehaviour
         Initialize();
         GenerateMesh();
         GenerateColors();
+        GetComponent<PlanetVegetation>()?.Generate();
         //GenerateOcean();
         //GenerateClouds();
     }
@@ -116,6 +123,12 @@ public class Planet : MonoBehaviour
     {
         if (autoUpdate)
             GetComponent<CloudController>()?.PushToShader();
+    }
+
+    public void OnVegetationSettingsUpdated()
+    {
+        if (autoUpdate)
+            GetComponent<PlanetVegetation>()?.Generate();
     }
 
     void GenerateMesh()

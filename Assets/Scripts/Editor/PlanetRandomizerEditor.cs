@@ -96,6 +96,50 @@ public class PlanetRandomizerEditor : Editor
 
         EditorGUILayout.Space(10);
 
+        // ── Vegetation controls ──────────────────────────────────────────────
+        EditorGUILayout.LabelField("Vegetation", EditorStyles.boldLabel);
+        bool hasVegetationSettings = randomizer.planet != null
+                                  && randomizer.planet.vegetationSettings != null;
+
+        if (!hasVegetationSettings)
+        {
+            EditorGUILayout.HelpBox(
+                "Assign a VegetationSettings asset to the Planet to control vegetation.",
+                MessageType.None);
+        }
+        else
+        {
+            VegetationSettings vs     = randomizer.planet.vegetationSettings;
+            bool               active = vs.active;
+
+            EditorGUILayout.BeginHorizontal();
+
+            GUI.backgroundColor = active
+                ? new Color(0.95f, 0.55f, 0.2f)   // orange → click to disable
+                : new Color(0.4f,  0.85f, 0.4f);   // green  → click to enable
+            if (GUILayout.Button(active ? "🌿  Disable Vegetation" : "🌿  Enable Vegetation",
+                                 GUILayout.Height(26)))
+            {
+                Undo.RecordObject(vs, active ? "Disable Vegetation" : "Enable Vegetation");
+                vs.active = !active;
+                EditorUtility.SetDirty(vs);
+                randomizer.planet.OnVegetationSettingsUpdated();
+            }
+
+            GUI.backgroundColor = new Color(0.4f, 0.7f, 1f);
+            if (GUILayout.Button("⟳  Randomize Vegetation", GUILayout.Height(26)))
+            {
+                Undo.RecordObject(vs, "Randomize Vegetation");
+                randomizer.RandomizeVegetation();
+                EditorUtility.SetDirty(vs);
+            }
+
+            GUI.backgroundColor = Color.white;
+            EditorGUILayout.EndHorizontal();
+        }
+
+        EditorGUILayout.Space(10);
+
         // ── Quick save slots (seed-only) ────────────────────────────────────
         EditorGUILayout.LabelField("Quick Seed Slots", EditorStyles.boldLabel);
         for (int i = 0; i < PlanetRandomizer.SaveSlotCount; i++)

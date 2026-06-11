@@ -205,4 +205,7 @@ public class BiomeRuleSaveData
     public float density       = 0.8f;
     public float scaleMin      = 0.8f;
     public float scaleMax      = 1.2f;
+    public float surfaceOffset = 0f;
+    public int   clusterCount  = 20;
+    public float clusterRadius = 8f;
 }

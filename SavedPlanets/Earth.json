@@ -1,7 +1,7 @@
 {
     "planetName": "Earth",
     "seed": 1776727898,
-    "savedAt": "2026-06-11 02:37:53",
+    "savedAt": "2026-06-12 01:10:27",
     "shape": {
         "planetRadius": 6.0,
         "noiseSeed": 1776727898,
@@ -297,5 +297,35 @@
         "textureResolution": 64,
         "numWorleyCells": 8,
         "noiseSeed": 42
+    },
+    "vegetation": {
+        "active": true,
+        "sampleCount": 3000,
+        "minElevation": 0.05000000074505806,
+        "maxElevation": 0.75,
+        "nearDistance": 60.0,
+        "farDistance": 250.0,
+        "biomeRules": [
+            {
+                "biomeIndexMin": 0.33399999141693118,
+                "biomeIndexMax": 0.5230000019073486,
+                "density": 0.656203031539917,
+                "scaleMin": 0.029999999329447748,
+                "scaleMax": 0.019999999552965165,
+                "surfaceOffset": 0.0,
+                "clusterCount": 43,
+                "clusterRadius": 12.0
+            },
+            {
+                "biomeIndexMin": 0.8560000061988831,
+                "biomeIndexMax": 0.609000027179718,
+                "density": 0.4436284601688385,
+                "scaleMin": 0.7306963801383972,
+                "scaleMax": 1.2404379844665528,
+                "surfaceOffset": 0.0,
+                "clusterCount": 29,
+                "clusterRadius": 19.399999618530275
+            }
+        ]
     }
 }

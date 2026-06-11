@@ -268,10 +268,12 @@ public class PlanetRandomizer : MonoBehaviour
         if (v.biomeRules == null) return;
         foreach (var rule in v.biomeRules)
         {
-            rule.density = Random.Range(0.3f, 1.0f);
-            float sMin = Random.Range(0.6f, 1.0f);
-            float sMax = sMin + Random.Range(0.1f, 0.6f);
-            rule.scaleRange = new Vector2(sMin, sMax);
+            rule.density       = Random.Range(0.3f,  1.0f);
+            float sMin         = Random.Range(0.6f,  1.0f);
+            rule.scaleRange    = new Vector2(sMin, sMin + Random.Range(0.1f, 0.6f));
+            rule.surfaceOffset = Random.Range(0f,    0.3f);
+            rule.clusterCount  = Random.Range(5,     40);
+            rule.clusterRadius = Random.Range(4f,    20f);
         }
     }
 

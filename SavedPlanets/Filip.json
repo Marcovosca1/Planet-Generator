@@ -1,0 +1,204 @@
+{
+    "planetName": "Filip",
+    "seed": 2087583820,
+    "savedAt": "2026-06-12 00:55:38",
+    "shape": {
+        "planetRadius": 6.0,
+        "noiseSeed": 2087583820,
+        "noiseLayers": [
+            {
+                "enabled": true,
+                "useFirstLayerAsMask": false,
+                "filterType": 0,
+                "noise": {
+                    "strength": 0.1345592439174652,
+                    "numLayers": 6,
+                    "baseRoughness": 2.4975388050079347,
+                    "roughness": 2.643460988998413,
+                    "persistence": 0.6341767311096191,
+                    "centreX": -7.788505554199219,
+                    "centreY": 7.9334259033203129,
+                    "centreZ": -9.984367370605469,
+                    "minValue": 1.2586373090744019
+                },
+                "weightMultiplier": 0.0
+            },
+            {
+                "enabled": true,
+                "useFirstLayerAsMask": true,
+                "filterType": 1,
+                "noise": {
+                    "strength": 0.1479073017835617,
+                    "numLayers": 4,
+                    "baseRoughness": 0.8233439922332764,
+                    "roughness": 3.221158981323242,
+                    "persistence": 0.47204679250717165,
+                    "centreX": 7.24780797958374,
+                    "centreY": 2.6245734691619875,
+                    "centreZ": 0.3588590621948242,
+                    "minValue": 0.8466708064079285
+                },
+                "weightMultiplier": 0.7964287400245667
+            }
+        ]
+    },
+    "colors": {
+        "oceanGradient": {
+            "colorKeys": [
+                {
+                    "r": 0.04076053202152252,
+                    "g": 0.1268961876630783,
+                    "b": 0.38121798634529116,
+                    "a": 1.0,
+                    "time": 0.0
+                },
+                {
+                    "r": 0.19183148443698884,
+                    "g": 0.27277377247810366,
+                    "b": 0.5117617249488831,
+                    "a": 1.0,
+                    "time": 1.0
+                }
+            ],
+            "alphaKeys": [
+                {
+                    "alpha": 1.0,
+                    "time": 0.0
+                },
+                {
+                    "alpha": 1.0,
+                    "time": 1.0
+                }
+            ]
+        },
+        "biomes": {
+            "biomes": [
+                {
+                    "gradient": {
+                        "colorKeys": [
+                            {
+                                "r": 0.15387079119682313,
+                                "g": 0.25,
+                                "b": 0.18709003925323487,
+                                "a": 1.0,
+                                "time": 0.0
+                            },
+                            {
+                                "r": 0.34394600987434389,
+                                "g": 0.4833333492279053,
+                                "b": 0.42556682229042055,
+                                "a": 1.0,
+                                "time": 0.3333333432674408
+                            },
+                            {
+                                "r": 0.5788815021514893,
+                                "g": 0.7166666984558106,
+                                "b": 0.6926326155662537,
+                                "a": 1.0,
+                                "time": 0.6666666865348816
+                            },
+                            {
+                                "r": 0.8586772680282593,
+                                "g": 0.9440121054649353,
+                                "b": 0.949999988079071,
+                                "a": 1.0,
+                                "time": 1.0
+                            }
+                        ],
+                        "alphaKeys": [
+                            {
+                                "alpha": 1.0,
+                                "time": 0.0
+                            },
+                            {
+                                "alpha": 1.0,
+                                "time": 1.0
+                            }
+                        ]
+                    },
+                    "tintR": 1.0,
+                    "tintG": 1.0,
+                    "tintB": 1.0,
+                    "tintA": 1.0,
+                    "startHeight": 0.0,
+                    "tintPercent": 0.0
+                }
+            ],
+            "noise": {
+                "strength": 0.3583102822303772,
+                "numLayers": 2,
+                "baseRoughness": 2.158607244491577,
+                "roughness": 3.3595693111419679,
+                "persistence": 0.6062705516815186,
+                "centreX": -6.576549530029297,
+                "centreY": -5.189769744873047,
+                "centreZ": 6.688377380371094,
+                "minValue": 1.2014081478118897
+            },
+            "noiseOffset": -0.2938181161880493,
+            "noiseStrength": 0.11503584682941437,
+            "blendAmount": 0.13121086359024049
+        }
+    },
+    "atmosphere": {
+        "atmosphereScale": 1.3300000429153443,
+        "sunIntensity": 1.9900000095367432,
+        "densityFalloff": 14.100000381469727,
+        "scatteringStrength": 2.9600000381469728,
+        "wavelengthR": 536.0999755859375,
+        "wavelengthG": 718.9000244140625,
+        "wavelengthB": 489.79998779296877,
+        "mieScatteringStrength": 3.259999990463257,
+        "mieG": 0.11599999666213989,
+        "inScatterPoints": 14,
+        "opticalDepthPoints": 10
+    },
+    "clouds": {
+        "active": true,
+        "cloudLayerScale": 1.0130113363265992,
+        "cloudLayerDepth": 0.07751726359128952,
+        "densityThreshold": 0.4755436182022095,
+        "densityMultiplier": 2.967352867126465,
+        "lightAbsorption": 1.5966616868972779,
+        "lightAbsorptionSun": 4.040839672088623,
+        "darknessThreshold": 0.29134637117385867,
+        "tintR": 0.8960049748420715,
+        "tintG": 1.0,
+        "tintB": 0.954745888710022,
+        "tintA": 1.0,
+        "noiseScale": 14.496420860290528,
+        "noiseOffsetX": 49.530120849609378,
+        "noiseOffsetY": 28.372596740722658,
+        "noiseOffsetZ": -39.19255828857422,
+        "animationSpeed": 0.039830151945352557,
+        "marchPoints": 15,
+        "lightMarchPoints": 6,
+        "textureResolution": 64,
+        "numWorleyCells": 7,
+        "noiseSeed": 858221369
+    },
+    "vegetation": {
+        "active": true,
+        "sampleCount": 3000,
+        "minElevation": 0.02599450573325157,
+        "maxElevation": 0.7379493117332459,
+        "nearDistance": 10.0,
+        "farDistance": 50.0,
+        "biomeRules": [
+            {
+                "biomeIndexMin": 0.33399999141693118,
+                "biomeIndexMax": 0.5230000019073486,
+                "density": 0.656203031539917,
+                "scaleMin": 0.774867057800293,
+                "scaleMax": 0.9894577264785767
+            },
+            {
+                "biomeIndexMin": 0.8560000061988831,
+                "biomeIndexMax": 0.609000027179718,
+                "density": 0.4436284601688385,
+                "scaleMin": 0.7306963801383972,
+                "scaleMax": 1.2404379844665528
+            }
+        ]
+    }
+}

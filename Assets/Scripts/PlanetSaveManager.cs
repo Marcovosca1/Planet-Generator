@@ -153,6 +153,9 @@ public static class PlanetSaveManager
                     density       = r.density,
                     scaleMin      = r.scaleRange.x,
                     scaleMax      = r.scaleRange.y,
+                    surfaceOffset = r.surfaceOffset,
+                    clusterCount  = r.clusterCount,
+                    clusterRadius = r.clusterRadius,
                 };
             }
         }
@@ -274,6 +277,9 @@ public static class PlanetSaveManager
             dst.biomeIndexMax = src.biomeIndexMax;
             dst.density       = src.density;
             dst.scaleRange    = new UnityEngine.Vector2(src.scaleMin, src.scaleMax);
+            dst.surfaceOffset = src.surfaceOffset;
+            dst.clusterCount  = src.clusterCount;
+            dst.clusterRadius = src.clusterRadius;
         }
     }
 

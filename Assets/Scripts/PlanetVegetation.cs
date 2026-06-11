@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Attach to the same GameObject as Planet.
-// Call Generate() whenever the planet regenerates; rendering happens automatically
-// each frame via DrawMeshInstanced with a simple camera-distance LOD.
+// Matrices are stored in planet-local space so the planet can rotate freely.
+// DrawInstances() applies transform.localToWorldMatrix each frame via a
+// pre-allocated temp buffer — no GC, no regeneration on rotation.
 [ExecuteAlways]
 public class PlanetVegetation : MonoBehaviour
 {
@@ -11,14 +12,11 @@ public class PlanetVegetation : MonoBehaviour
 
     // ── Internal structures ──────────────────────────────────────────────────
 
-    // One entry per MeshFilter found in a prefab.
-    // The chunks already have the child-to-root offset baked in, so Draw()
-    // never allocates and never needs to know the prefab hierarchy.
     struct MeshEntry
     {
         public Mesh          mesh;
         public Material[]    mats;
-        public Matrix4x4[][] chunks;
+        public Matrix4x4[][] chunks; // planet-local space, with child offset baked in
     }
 
     struct RuleBatch
@@ -28,6 +26,9 @@ public class PlanetVegetation : MonoBehaviour
     }
 
     List<RuleBatch> batches = new List<RuleBatch>();
+
+    // Pre-allocated buffer reused each frame to avoid GC when applying localToWorld.
+    Matrix4x4[] _tempBuffer = new Matrix4x4[1023];
 
     // ── Lifecycle ────────────────────────────────────────────────────────────
 
@@ -55,7 +56,7 @@ public class PlanetVegetation : MonoBehaviour
         ColorGenerator cg = planet.ColorGen;
         if (sg == null || cg == null || sg.elevationMinMax == null) return;
 
-        float elevMax   = sg.elevationMinMax.Max;
+        float elevMax = sg.elevationMinMax.Max;
 
         var rng = new System.Random(planet.shapeSettings.seed ^ 0x4FE6A);
 
@@ -63,7 +64,7 @@ public class PlanetVegetation : MonoBehaviour
         for (int r = 0; r < vs.biomeRules.Length; r++)
             ruleMatrices[r] = new List<Matrix4x4>();
 
-        // Pre-generate cluster centres per rule (unit-sphere directions).
+        // Pre-generate cluster centres in planet-local (unit sphere) space.
         var clusterCentres = new Vector3[vs.biomeRules.Length][];
         for (int r = 0; r < vs.biomeRules.Length; r++)
         {
@@ -92,7 +93,6 @@ public class PlanetVegetation : MonoBehaviour
                 (float)(rng.NextDouble() - 0.5) * 0.02f)).normalized;
 
             float unscaled = sg.CalculateUnscaledElevation(dir);
-
             if (unscaled < 0f) continue;
 
             float normElev = elevMax > 1e-5f ? unscaled / elevMax : 0f;
@@ -105,10 +105,9 @@ public class PlanetVegetation : MonoBehaviour
                 var rule = vs.biomeRules[r];
                 if (biome < rule.biomeIndexMin || biome > rule.biomeIndexMax) continue;
 
-                // Cluster check — skip candidates that aren't near any cluster centre.
                 if (clusterCentres[r] != null)
                 {
-                    float cosLimit = Mathf.Cos(rule.clusterRadius * Mathf.Deg2Rad);
+                    float cosLimit  = Mathf.Cos(rule.clusterRadius * Mathf.Deg2Rad);
                     bool  inCluster = false;
                     foreach (var c in clusterCentres[r])
                         if (Vector3.Dot(dir, c) >= cosLimit) { inCluster = true; break; }
@@ -117,18 +116,18 @@ public class PlanetVegetation : MonoBehaviour
 
                 if ((float)rng.NextDouble() > rule.density) continue;
 
-                Vector3    localPos = dir * sg.GetScaledElevation(unscaled);
-                Vector3    worldUp  = transform.TransformDirection(dir).normalized;
-                Vector3    worldPos = transform.TransformPoint(localPos)
-                                    + worldUp * rule.surfaceOffset;
+                // Build matrix in PLANET-LOCAL space so rotation works for free.
+                Vector3    localPos = dir * sg.GetScaledElevation(unscaled)
+                                    + dir * rule.surfaceOffset;
                 float      yaw      = (float)rng.NextDouble() * 360f;
                 float      scale    = Mathf.Lerp(rule.scaleRange.x, rule.scaleRange.y,
                                                   (float)rng.NextDouble());
 
-                Quaternion rot = Quaternion.AngleAxis(yaw, worldUp)
-                               * Quaternion.FromToRotation(Vector3.up, worldUp);
+                // dir IS the outward surface normal in local space.
+                Quaternion rot = Quaternion.AngleAxis(yaw, dir)
+                               * Quaternion.FromToRotation(Vector3.up, dir);
 
-                ruleMatrices[r].Add(Matrix4x4.TRS(worldPos, rot, Vector3.one * scale));
+                ruleMatrices[r].Add(Matrix4x4.TRS(localPos, rot, Vector3.one * scale));
                 break;
             }
         }
@@ -167,6 +166,8 @@ public class PlanetVegetation : MonoBehaviour
         if (camDist > vs.farDistance) return;
         bool useNear = camDist <= vs.nearDistance;
 
+        Matrix4x4 l2w = transform.localToWorldMatrix;
+
         foreach (var batch in batches)
         {
             MeshEntry[] entries = useNear ? batch.nearEntries : batch.farEntries;
@@ -175,19 +176,24 @@ public class PlanetVegetation : MonoBehaviour
             foreach (var entry in entries)
             {
                 if (entry.mesh == null || entry.mats == null || entry.chunks == null) continue;
+
                 foreach (var chunk in entry.chunks)
+                {
+                    // Apply current localToWorld into the pre-allocated buffer.
+                    for (int k = 0; k < chunk.Length; k++)
+                        _tempBuffer[k] = l2w * chunk[k];
+
                     for (int s = 0; s < entry.mats.Length; s++)
                         if (s < entry.mesh.subMeshCount && entry.mats[s] != null)
-                            Graphics.DrawMeshInstanced(entry.mesh, s, entry.mats[s], chunk);
+                            Graphics.DrawMeshInstanced(
+                                entry.mesh, s, entry.mats[s], _tempBuffer, chunk.Length);
+                }
             }
         }
     }
 
     // ── Build helpers ─────────────────────────────────────────────────────────
 
-    // Extracts every MeshFilter from the prefab hierarchy, baking each child's
-    // local-to-root transform into the instance matrices so sub-objects are
-    // positioned correctly without needing a scene instantiation.
     static MeshEntry[] BuildEntries(GameObject prefab, List<Matrix4x4> instanceMatrices)
     {
         if (prefab == null || instanceMatrices.Count == 0) return null;
@@ -204,13 +210,9 @@ public class PlanetVegetation : MonoBehaviour
                 foreach (var mat in mats)
                     EnsureInstancing(mat);
 
-            // Transform that maps from this child's local space to the prefab root's
-            // local space. For a root-level MeshFilter this is identity; for a child
-            // it captures the child's position, rotation and scale relative to the root.
             Matrix4x4 localToRoot = prefab.transform.worldToLocalMatrix
                                   * filters[i].transform.localToWorldMatrix;
 
-            // Bake the offset into a copy of the instance matrices so Draw() is allocation-free.
             var baked = new List<Matrix4x4>(instanceMatrices.Count);
             foreach (var m in instanceMatrices)
                 baked.Add(m * localToRoot);

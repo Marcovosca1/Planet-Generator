@@ -14,15 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VegetationSettings
   active: 1
   sampleCount: 3000
-  minElevation: 0.05
-  maxElevation: 0.75
-  nearDistance: 60
-  farDistance: 250
+  minElevation: 0.163
+  maxElevation: 0.683
+  nearDistance: 10
+  farDistance: 50
   biomeRules:
   - name: Oaks
-    biomeIndexMin: 0.396
-    biomeIndexMax: 0.791
-    density: 0.067
+    biomeIndexMin: 0.334
+    biomeIndexMax: 0.523
+    density: 0.57
+    surfaceOffset: 0.1
+    clusterCount: 27
+    clusterRadius: 10.1
     nearPrefab: {fileID: 2314420066018149860, guid: 8cf7ec93a8b6fd449953fa24ab72a042, type: 3}
-    farPrefab: {fileID: 2314420066018149860, guid: 8cf7ec93a8b6fd449953fa24ab72a042, type: 3}
-    scaleRange: {x: 0.16, y: 0.07}
+    farPrefab: {fileID: 5359854675607610007, guid: b6101a383b16f4045a5d1cdcacdae23e, type: 3}
+    scaleRange: {x: 0.03, y: 0.04}
+  - name: Birch
+    biomeIndexMin: 0.856
+    biomeIndexMax: 0.609
+    density: 0.287
+    surfaceOffset: 0
+    clusterCount: 29
+    clusterRadius: 19.4
+    nearPrefab: {fileID: 968347688738155462, guid: acb54e90888476140b10eb85bbab2a48, type: 3}
+    farPrefab: {fileID: 4278288471466083066, guid: a4cccbe2672affe4397ff529a3de4495, type: 3}
+    scaleRange: {x: 0.56, y: 0.25}

@@ -38,6 +38,20 @@ public class VegetationSettings : ScriptableObject
         [Tooltip("Fraction of candidates inside this biome range that become instances.")]
         [Range(0f, 1f)] public float density = 0.8f;
 
+        [Tooltip("Nudge each instance this many world-units away from the surface along the normal. " +
+                 "Use a small positive value to prevent the base from clipping into the terrain.")]
+        public float surfaceOffset = 0f;
+
+        [Header("Clustering")]
+        [Tooltip("Number of cluster centres scattered across the biome zone. " +
+                 "Trees only spawn near these centres, creating forest patches. " +
+                 "Set to 0 to disable clustering (uniform distribution).")]
+        [Range(0, 100)] public int clusterCount = 20;
+        [Tooltip("Angular radius of each cluster in degrees. " +
+                 "Smaller = tighter, denser patches. Larger = loose, spread-out groves.")]
+        [Range(1f, 45f)] public float clusterRadius = 8f;
+
+        [Header("Meshes")]
         [Tooltip("Full-detail prefab rendered when the camera is close. " +
                  "Supports multi-child prefabs (each child MeshFilter/MeshRenderer is drawn).")]
         public GameObject nearPrefab;

@@ -10,6 +10,8 @@ public static class NoiseFilterFactory
                 return new SimpleNoiseFilter(settings.simpleNoiseSettings, seed);
             case NoiseSettings.FilterType.Rigid:
                 return new RigidNoiseFilter(settings.rigidNoiseSettings, seed);
+            case NoiseSettings.FilterType.Crater:
+                return new CraterNoiseFilter(settings.craterNoiseSettings, seed);
         }
         return null;
     }

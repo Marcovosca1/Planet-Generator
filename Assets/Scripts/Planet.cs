@@ -35,15 +35,15 @@ public class Planet : MonoBehaviour
     MeshFilter[] meshFilters;
     TerrainFace[] terrainFaces;
 
-    // ------ Ocean Initialization ------
-    [SerializeField] float oceanLevel = 1.02f;
-    [SerializeField] Material oceanMaterial;
-    GameObject ocean;
+    //// ------ Ocean Initialization ------
+    //[SerializeField] float oceanLevel = 1.02f;
+    //[SerializeField] Material oceanMaterial;
+    //GameObject ocean;
 
-    // ------ Cloud Initialization ------
-    [SerializeField] float cloudLevel = 1.05f;
-    [SerializeField] Material cloudMaterial;
-    GameObject clouds;
+    //// ------ Cloud Initialization ------
+    //[SerializeField] float cloudLevel = 1.05f;
+    //[SerializeField] Material cloudMaterial;
+    //GameObject clouds;
 
     void Initialize()
     {
@@ -155,43 +155,43 @@ public class Planet : MonoBehaviour
         }
     }
 
-    void GenerateOcean()
-    {
-        if (ocean == null)
-        {
-            ocean = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            StripCollider(ocean);
-            ocean.transform.parent = transform;
-            ocean.name = "Ocean";
-        }
+    //void GenerateOcean()
+    //{
+    //    if (ocean == null)
+    //    {
+    //        ocean = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+    //        StripCollider(ocean);
+    //        ocean.transform.parent = transform;
+    //        ocean.name = "Ocean";
+    //    }
 
-        ocean.transform.localPosition = Vector3.zero;
-        ocean.transform.localScale = Vector3.one * oceanLevel * shapeGenerator.planetRadius * 2f;
+    //    ocean.transform.localPosition = Vector3.zero;
+    //    ocean.transform.localScale = Vector3.one * oceanLevel * shapeGenerator.planetRadius * 2f;
 
-        ocean.GetComponent<MeshRenderer>().sharedMaterial = oceanMaterial;
-    }
+    //    ocean.GetComponent<MeshRenderer>().sharedMaterial = oceanMaterial;
+    //}
 
-    void GenerateClouds()
-    {
-        if (clouds == null)
-        {
-            clouds = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            StripCollider(clouds);
-            clouds.transform.parent = transform;
-            clouds.name = "Clouds";
-        }
-        clouds.transform.localPosition = Vector3.zero;
-        clouds.transform.localScale = Vector3.one * cloudLevel * shapeGenerator.planetRadius * 2f;
-        clouds.GetComponent<MeshRenderer>().sharedMaterial = cloudMaterial;
-    }
+    //void GenerateClouds()
+    //{
+    //    if (clouds == null)
+    //    {
+    //        clouds = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+    //        StripCollider(clouds);
+    //        clouds.transform.parent = transform;
+    //        clouds.name = "Clouds";
+    //    }
+    //    clouds.transform.localPosition = Vector3.zero;
+    //    clouds.transform.localScale = Vector3.one * cloudLevel * shapeGenerator.planetRadius * 2f;
+    //    clouds.GetComponent<MeshRenderer>().sharedMaterial = cloudMaterial;
+    //}
 
-    static void StripCollider(GameObject obj)
-    {
-        var col = obj.GetComponent<Collider>();
-        if (col == null) return;
-        if (Application.isPlaying)
-            Destroy(col);
-        else
-            DestroyImmediate(col);
-    }
+    //static void StripCollider(GameObject obj)
+    //{
+    //    var col = obj.GetComponent<Collider>();
+    //    if (col == null) return;
+    //    if (Application.isPlaying)
+    //        Destroy(col);
+    //    else
+    //        DestroyImmediate(col);
+    //}
 }
